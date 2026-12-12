@@ -33,8 +33,8 @@ function silenceVideo(video: HTMLVideoElement | null) {
 
 /**
  * Transparent z-30 overlay over a permanently mounted Hero underlay.
- * Intro_v3.mp4 — opens once, waltzes, fades in the final 1.2s.
- * iOS Safari: no loop, pause on fade/end so it never snaps back to 0.0s.
+ * Intro_v3 plays EXACTLY once from Tap to Open — never via useEffect on
+ * language/mute re-renders. When fade finishes, the <video> is unmounted.
  */
 export function OpeningGate({
   phase,
@@ -48,18 +48,21 @@ export function OpeningGate({
 }) {
   const reduce = useReducedMotion() === true;
   const videoRef = useRef<HTMLVideoElement>(null);
-  const opened = useRef(false);
-  const fadingToHero = useRef(false);
-  /** Once fade-out begins, never restart / replay (iOS Safari guard). */
+  /** Strict one-shot: Tap → play() only once for the whole invitation session. */
+  const hasStartedPlayRef = useRef(false);
   const hasStartedFadeRef = useRef(false);
+  const openedRef = useRef(false);
+  const fadeTimerRef = useRef<number | null>(null);
+
+  const [isFadingOut, setIsFadingOut] = useState(false);
+  const [isOpeningDone, setIsOpeningDone] = useState(false);
   const [videoOpacity, setVideoOpacity] = useState(1);
   const [videoFilter, setVideoFilter] = useState("blur(0px)");
   const [textOpacity, setTextOpacity] = useState(1);
   const [sparkles, setSparkles] = useState(false);
-  const [mounted, setMounted] = useState(true);
   const [assetsReady, setAssetsReady] = useState(false);
-  const [heroDissolving, setHeroDissolving] = useState(false);
 
+  // Preload hero/portrait/video poster only — NEVER call play() or seek here.
   useEffect(() => {
     let cancelled = false;
     const video = videoRef.current;
@@ -88,14 +91,7 @@ export function OpeningGate({
         resolve();
         return;
       }
-      const done = () => {
-        try {
-          video.currentTime = 0;
-        } catch {
-          // Ignore seek before metadata.
-        }
-        resolve();
-      };
+      const done = () => resolve();
       if (video.readyState >= 2) {
         done();
         return;
@@ -116,82 +112,41 @@ export function OpeningGate({
 
     return () => {
       cancelled = true;
+      if (fadeTimerRef.current !== null) {
+        window.clearTimeout(fadeTimerRef.current);
+        fadeTimerRef.current = null;
+      }
     };
   }, []);
 
+  // Parent may reset to locked (pagehide). Only then allow a fresh session.
   useEffect(() => {
     if (phase !== "locked") return;
-    opened.current = false;
-    fadingToHero.current = false;
-    hasStartedFadeRef.current = false;
-    setMounted(true);
-    setVideoOpacity(1);
-    setVideoFilter("blur(0px)");
-    setTextOpacity(1);
-    setSparkles(false);
-    setHeroDissolving(false);
+    if (hasStartedPlayRef.current || isOpeningDone) {
+      // Already played this page lifetime — stay done / don't rewind mid-flight.
+      return;
+    }
     const video = videoRef.current;
     if (!video) return;
     silenceVideo(video);
     video.pause();
-    try {
-      video.currentTime = 0;
-    } catch {
-      // Ignore seek before metadata.
-    }
-  }, [phase]);
+  }, [phase, isOpeningDone]);
 
-  useEffect(() => {
-    if (phase !== "revealing") return;
-
-    setTextOpacity(0);
-
-    if (reduce) {
-      window.setTimeout(() => {
-        setMounted(false);
-        if (!opened.current) {
-          opened.current = true;
-          onOpen();
-        }
-      }, 40);
-      return;
-    }
-
-    // Fresh reveal only — never rewind if fade already started (iOS).
-    if (hasStartedFadeRef.current || fadingToHero.current) return;
-
-    const video = videoRef.current;
-    silenceVideo(video);
-    fadingToHero.current = false;
-    setMounted(true);
-    setVideoOpacity(1);
-    setVideoFilter("blur(0px)");
+  function finishOpening() {
+    if (openedRef.current) return;
+    openedRef.current = true;
+    setIsOpeningDone(true);
     setSparkles(false);
-    setHeroDissolving(false);
-
-    if (!video) {
-      beginHeroDissolve();
-      return;
-    }
-
-    try {
-      if (video.currentTime > 0.02) video.currentTime = 0;
-    } catch {
-      // Ignore seek errors.
-    }
-    void video.play().catch(() => {
-      beginHeroDissolve();
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, reduce, onOpen]);
+    onOpen();
+  }
 
   function beginHeroDissolve() {
-    if (hasStartedFadeRef.current || fadingToHero.current || opened.current) return;
+    if (hasStartedFadeRef.current || isOpeningDone) return;
     hasStartedFadeRef.current = true;
-    fadingToHero.current = true;
+    setIsFadingOut(true);
+    setSparkles(true);
 
     const video = videoRef.current;
-    // Freeze on the current frame before iOS can snap to 0.0 on ended.
     if (video) {
       try {
         video.pause();
@@ -200,17 +155,16 @@ export function OpeningGate({
       }
     }
 
-    setSparkles(true);
-    // Enable transition while opacity is still 1, then fade on the next frame
-    // so the browser always interpolates 1 → 0 (never jumps straight to 0).
-    setHeroDissolving(true);
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         setVideoOpacity(0);
         setVideoFilter("blur(6px)");
       });
     });
-    window.setTimeout(() => {
+
+    if (fadeTimerRef.current !== null) window.clearTimeout(fadeTimerRef.current);
+    fadeTimerRef.current = window.setTimeout(() => {
+      fadeTimerRef.current = null;
       const v = videoRef.current;
       if (v) {
         try {
@@ -219,17 +173,12 @@ export function OpeningGate({
           // Ignore.
         }
       }
-      setMounted(false);
-      setSparkles(false);
-      if (!opened.current) {
-        opened.current = true;
-        onOpen();
-      }
+      finishOpening();
     }, HERO_FADE_MS + 80);
   }
 
   function onTimeUpdate() {
-    if (hasStartedFadeRef.current) return;
+    if (hasStartedFadeRef.current || !hasStartedPlayRef.current) return;
     const video = videoRef.current;
     if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
     if (video.duration - video.currentTime <= HERO_LEAD_MS / 1000) {
@@ -239,7 +188,6 @@ export function OpeningGate({
 
   function onEnded() {
     const video = videoRef.current;
-    // iOS Safari often seeks to 0 on ended — pause immediately and stay faded.
     if (video) {
       try {
         video.pause();
@@ -249,21 +197,42 @@ export function OpeningGate({
     }
     setVideoOpacity(0);
     setVideoFilter("blur(6px)");
-    if (!hasStartedFadeRef.current) {
-      beginHeroDissolve();
-    }
+    if (!hasStartedFadeRef.current) beginHeroDissolve();
   }
 
   function tap() {
+    // Strict one-time guard — ignore double-taps and parent re-renders.
+    if (hasStartedPlayRef.current) return;
     if (phase !== "locked") return;
+    hasStartedPlayRef.current = true;
+
+    setTextOpacity(0);
     onUnlock();
+
+    if (reduce) {
+      finishOpening();
+      return;
+    }
+
+    const video = videoRef.current;
+    if (!video) {
+      beginHeroDissolve();
+      return;
+    }
+
+    silenceVideo(video);
+    // Play once from the current paused frame (0.0 closed box). Do NOT seek.
+    void video.play().catch(() => {
+      beginHeroDissolve();
+    });
   }
 
-  if (phase === "open" || !mounted) return null;
+  // Entire gate gone after open completes.
+  if (phase === "open" && isOpeningDone) return null;
+  if (isOpeningDone && phase !== "locked") return null;
 
-  const locked = phase === "locked";
-  const showOverlayCopy = locked || phase === "revealing";
-  const videoHidden = heroDissolving && videoOpacity === 0;
+  const locked = phase === "locked" && !hasStartedPlayRef.current;
+  const showOverlayCopy = textOpacity > 0 && !isOpeningDone;
 
   return (
     <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-transparent">
@@ -276,32 +245,32 @@ export function OpeningGate({
         />
       ) : null}
 
-      {/* Video only — no opaque plate. HeroScene (opacity-100) shows through as this fades. */}
-      <video
-        ref={videoRef}
-        src={ASSETS.introFinal}
-        muted
-        playsInline
-        preload="auto"
-        controls={false}
-        loop={false}
-        disablePictureInPicture
-        className={`frost-video pointer-events-none absolute inset-0 z-[4] h-full w-full object-cover object-center ${
-          videoHidden ? "pointer-events-none opacity-0" : ""
-        }`}
-        style={{
-          opacity: videoOpacity,
-          filter: videoFilter,
-          transition: heroDissolving
-            ? `opacity ${HERO_FADE_MS / 1000}s ${DISSOLVE_EASE}, filter ${HERO_FADE_MS / 1000}s ${DISSOLVE_EASE}`
-            : "none",
-          willChange: heroDissolving ? "opacity, filter" : "auto",
-          pointerEvents: "none",
-        }}
-        onTimeUpdate={onTimeUpdate}
-        onEnded={onEnded}
-        aria-hidden
-      />
+      {/* Unmount video after dissolve — iOS cannot snap back to 0.0s. */}
+      {!isOpeningDone ? (
+        <video
+          ref={videoRef}
+          src={ASSETS.introFinal}
+          muted
+          playsInline
+          preload="auto"
+          controls={false}
+          loop={false}
+          disablePictureInPicture
+          className="frost-video pointer-events-none absolute inset-0 z-[4] h-full w-full object-cover object-center"
+          style={{
+            opacity: videoOpacity,
+            filter: videoFilter,
+            transition: isFadingOut
+              ? `opacity ${HERO_FADE_MS / 1000}s ${DISSOLVE_EASE}, filter ${HERO_FADE_MS / 1000}s ${DISSOLVE_EASE}`
+              : "none",
+            willChange: isFadingOut ? "opacity, filter" : "auto",
+            pointerEvents: "none",
+          }}
+          onTimeUpdate={onTimeUpdate}
+          onEnded={onEnded}
+          aria-hidden
+        />
+      ) : null}
 
       <DissolveSparkles active={sparkles} />
 

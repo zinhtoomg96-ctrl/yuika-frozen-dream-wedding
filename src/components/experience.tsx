@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { InvitationScroll } from "@/components/invitation-scroll";
 import { LanguageSwitch } from "@/components/language-switch";
 import { AmbientFrost } from "@/components/winter-sparkles";
@@ -137,8 +137,10 @@ export function Experience() {
       language === "my" ? "my" : language === "ja" ? "ja" : "en";
   }, [language]);
 
-  function unlock() {
-    if (phase !== "locked") return;
+  // Stable callbacks — language/mute re-renders must NOT recreate these
+  // (that used to re-fire OpeningGate effects and restart the video on iOS).
+  const unlock = useCallback(() => {
+    if (phaseRef.current !== "locked") return;
     const audio = music();
     audio.muted = mutedRef.current;
     audio.volume = 0;
@@ -150,12 +152,12 @@ export function Experience() {
       () => setPhase("open"),
       weddingConfig.opening.failsafeMs,
     );
-  }
+  }, [reduce]);
 
-  function reveal() {
+  const reveal = useCallback(() => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
     setPhase("open");
-  }
+  }, []);
 
   function toggleMute() {
     const next = !mutedRef.current;
