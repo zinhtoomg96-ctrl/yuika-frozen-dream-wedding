@@ -296,6 +296,19 @@ body::before {
   pointer-events: none;
 }
 
+.mute-button {
+  display: grid;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 180, 138, 0.95);
+  background: rgba(244, 248, 251, 0.9);
+  color: #5a7388;
+  box-shadow: 0 10px 24px rgba(90, 120, 150, 0.12);
+}
+
 video::-webkit-media-controls,
 video::-webkit-media-controls-start-playback-button,
 video::-webkit-media-controls-panel,

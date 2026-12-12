@@ -83,6 +83,7 @@ export const weddingConfig = {
 
   assets: {
     introCombined: `${ASSET_ROOT}/Intro_combined.mp4`,
+    music: `${ASSET_ROOT}/dancing-prince.mp3`,
     hero: `${ASSET_ROOT}/Intro.PNG`,
     introPortrait: `${ASSET_ROOT}/1.png`,
     invitation: `${ASSET_ROOT}/Invitation.png`,

@@ -44,3 +44,6 @@ next-env.d.ts
 .vercel-xdg/
 .vercel-xdg-data/
 .vercel-cli-config/
+
+# local source audio (shipped copy lives in public/)
+/12 Dancing Princess.mp3
