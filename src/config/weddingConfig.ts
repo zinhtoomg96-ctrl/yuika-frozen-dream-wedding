@@ -133,8 +133,8 @@ export const weddingConfig = {
     textFadeMs: 300,
     tapLabel: "Tap to Open",
     inviteLine: "YOU ARE INVITED",
-    /** Header block sits in icy-blue space just above the round music box. */
-    headerTop: "31.5%",
+    /** Header sits high in the upper blue arch, clear of the open lid. */
+    headerTop: "16%",
   },
 
   palette: [

@@ -31,8 +31,8 @@ function silenceVideo(video: HTMLVideoElement | null) {
 
 /**
  * Transparent z-30 overlay over a permanently mounted Hero underlay.
- * Single Intro_final.mp4 (slowed Intro_2) — paused on the closed box at 0.0s,
- * then opens + waltz once and fades out in the final 1.2s into Intro.PNG.
+ * Single Intro_final.mp4 (Intro_1 open + slowed Intro_2 waltz) — paused on the
+ * closed box at 0.0s, opens once, then waltzes and fades out in the final 1.2s.
  */
 export function OpeningGate({
   phase,
