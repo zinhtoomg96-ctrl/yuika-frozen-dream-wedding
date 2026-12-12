@@ -1,0 +1,429 @@
+@import "tailwindcss";
+
+:root {
+  --background: #e8f2f8;
+  --foreground: #3d5568;
+  --frost-ice: #e8f2f8;
+  --frost-silver: #b8c9d9;
+  --frost-champagne: #c9b48a;
+  --frost-ink: #3d5568;
+  --frost-mist: #f4f8fb;
+  --story-canvas: #e8f2f8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-display: var(--font-garamond-family), "Times New Roman", serif;
+  --font-serif: var(--font-garamond-family), "Times New Roman", serif;
+  --font-invite: var(--font-cormorant-invite), "Times New Roman", serif;
+  --font-cinzel: var(--font-cinzel-family), "Times New Roman", serif;
+  --font-script: var(--font-script-family), "Apple Chancery", cursive;
+  --font-padauk: var(--font-noto-myanmar-family), var(--font-padauk-family), "Noto Sans Myanmar", "Padauk", sans-serif;
+  --font-mincho: var(--font-mincho-family), "Hiragino Mincho ProN", serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-display);
+}
+
+.story-canvas {
+  background-color: #e8f2f8;
+  background-image:
+    radial-gradient(ellipse at 18% 8%, rgba(244, 248, 251, 0.75), transparent 44%),
+    radial-gradient(ellipse at 82% 92%, rgba(184, 201, 217, 0.22), transparent 48%),
+    radial-gradient(ellipse at 50% 50%, rgba(201, 180, 138, 0.06), transparent 60%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  background-attachment: local;
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  opacity: 0.14;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(90, 120, 150, 0.03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(90, 120, 150, 0.02) 0 1px, transparent 1px 4px);
+}
+
+.font-script {
+  font-family: var(--font-script-family), "Apple Chancery", cursive;
+}
+
+.opening-heart-row {
+  width: min(14rem, 62%);
+}
+
+.opening-heart-line {
+  display: block;
+  height: 1px;
+  flex: 1 1 auto;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 134, 11, 0.22) 12%,
+    rgba(201, 155, 39, 0.9) 50%,
+    rgba(184, 134, 11, 0.22) 88%,
+    transparent 100%
+  );
+  box-shadow: 0 0 4px rgba(255, 243, 176, 0.55);
+}
+
+.opening-heart-glyph {
+  flex: none;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: #b8860b;
+  text-shadow:
+    0 0 10px rgba(255, 252, 245, 0.98),
+    0 0 4px rgba(255, 243, 176, 0.7),
+    0 1px 2px rgba(110, 68, 8, 0.28);
+}
+
+.opening-script-name {
+  background-image: linear-gradient(
+    110deg,
+    #7a4d0b 15%,
+    #c59b27 38%,
+    #fff3b0 50%,
+    #b8860b 62%,
+    #6e4408 85%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(255, 252, 245, 0.95))
+    drop-shadow(0 1px 2px rgba(110, 68, 8, 0.35));
+  animation: gold-script-shimmer 3.2s linear infinite;
+}
+
+.opening-tap-script {
+  background-image: linear-gradient(
+    110deg,
+    #7a4d0b 15%,
+    #c59b27 38%,
+    #fff3b0 50%,
+    #b8860b 62%,
+    #6e4408 85%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(255, 252, 245, 0.95))
+    drop-shadow(0 1px 3px rgba(110, 68, 8, 0.4));
+  animation: gold-script-shimmer 3.2s linear infinite;
+}
+
+.opening-tap-script.is-ready {
+  animation: gold-script-shimmer 3.2s linear infinite;
+}
+
+.hero-portrait-frame {
+  box-shadow:
+    0 0 0 2px rgba(244, 248, 251, 0.7),
+    0 0 0 3px rgba(201, 180, 138, 0.7),
+    0 8px 24px rgba(90, 120, 150, 0.2);
+}
+
+.hero-portrait-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid rgba(201, 180, 138, 0.65);
+  box-shadow: inset 0 0 12px rgba(230, 242, 255, 0.4);
+  pointer-events: none;
+}
+
+.winter-flake {
+  position: absolute;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, #ffffff, rgba(200, 220, 240, 0.75) 70%);
+  opacity: 0.65;
+  box-shadow: 0 0 8px 2px rgba(220, 235, 250, 0.55);
+}
+
+.countdown-figure {
+  margin: 0;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.countdown-breathe {
+  animation: countdown-breathe 5.6s ease-in-out infinite;
+}
+
+@keyframes countdown-breathe {
+  0%, 100% {
+    text-shadow:
+      0 1px 0 rgba(244, 248, 251, 0.9),
+      0 0 0 rgba(184, 201, 217, 0);
+  }
+  50% {
+    text-shadow:
+      0 1px 0 rgba(244, 248, 251, 0.95),
+      0 0 16px rgba(184, 201, 217, 0.55);
+  }
+}
+
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.gold-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    rgba(255, 252, 245, 0) 44%,
+    rgba(255, 252, 245, 0.85) 50%,
+    rgba(255, 252, 245, 0) 56%,
+    transparent 64%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.gold-shimmer:hover::after,
+.gold-shimmer:focus-visible::after,
+.gold-shimmer:active::after {
+  animation: gold-shimmer 0.85s ease;
+}
+
+.timeline {
+  display: grid;
+  gap: 1.15rem;
+  border-left: 1px solid rgba(201, 180, 138, 0.7);
+  padding-left: 1.1rem;
+}
+
+.timeline li {
+  position: relative;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: 0.35rem;
+  left: calc(-1.1rem - 4px);
+  height: 8px;
+  width: 8px;
+  border-radius: 999px;
+  background: #c9b48a;
+  box-shadow: 0 0 0 4px #f4f8fb;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  line-height: 1.7;
+}
+
+.field {
+  width: 100%;
+  outline: none;
+}
+
+/* Frosted ice-glass RSVP fields — winter floral stays visible behind */
+.field.frost-glass {
+  border: 1px solid rgba(184, 201, 217, 0.7);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0.75rem 0.9rem;
+  color: #3d5568;
+  box-shadow: 0 2px 10px rgba(90, 120, 150, 0.06);
+  backdrop-filter: blur(4px);
+}
+
+.field.frost-glass::placeholder {
+  color: rgba(90, 115, 136, 0.7);
+}
+
+.field.frost-glass:focus {
+  border-color: #9ab0c4;
+  box-shadow: 0 0 0 3px rgba(184, 201, 217, 0.28);
+  outline: none;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.choice input[type="radio"] {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: 0;
+  flex: none;
+  accent-color: #8a9aaa;
+}
+
+.choice.frost-glass-choice {
+  border: 1px solid rgba(184, 201, 217, 0.7);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.8);
+  color: #3d5568;
+  box-shadow: 0 2px 10px rgba(90, 120, 150, 0.06);
+  backdrop-filter: blur(4px);
+}
+
+.choice.frost-glass-choice:has(input:checked) {
+  border-color: #9ab0c4;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 3px rgba(184, 201, 217, 0.22);
+}
+
+.frost-video {
+  background: transparent;
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}
+
+video::-webkit-media-controls,
+video::-webkit-media-controls-start-playback-button,
+video::-webkit-media-controls-panel,
+.frost-video::-webkit-media-controls,
+.frost-video::-webkit-media-controls-start-playback-button,
+.frost-video::-webkit-media-controls-enclosure {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.frost-button {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e8d9b8, #c9b48a 55%, #a89468);
+  padding: 0.85rem 1.2rem;
+  color: #3d4538;
+  font-family: var(--font-cinzel-family), "Times New Roman", serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 24px rgba(168, 148, 104, 0.22);
+}
+
+.frost-button.is-my {
+  font-family: var(--font-noto-myanmar-family), var(--font-padauk-family), "Noto Sans Myanmar", "Padauk", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.frost-button.is-ja {
+  font-family: var(--font-mincho-family), "Hiragino Mincho ProN", serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.lang-pill {
+  display: inline-flex;
+  max-width: calc(100vw - 5.5rem);
+  flex-wrap: wrap;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid rgba(90, 115, 136, 0.3);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.lang-pill button {
+  border-radius: 999px;
+  padding: 0.38rem 0.68rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: #3d5568;
+  text-shadow: 0 1px 6px rgba(244, 248, 251, 0.9);
+}
+
+.lang-pill button[aria-pressed="true"] {
+  background: rgba(184, 201, 217, 0.35);
+  color: #3d5568;
+  font-weight: 600;
+}
+
+.font-padauk {
+  line-height: 2.35;
+}
+
+.font-mincho {
+  line-height: 1.9;
+}
+
+.floral-copy.font-padauk {
+  line-height: 1.8;
+}
+
+.floral-copy.font-mincho {
+  line-height: 1.42;
+}
+
+@media (min-width: 40rem) {
+  .floral-copy.font-padauk {
+    line-height: 2.05;
+  }
+
+  .floral-copy.font-mincho {
+    line-height: 1.65;
+  }
+}
+
+.story-dissolve {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+}
+
+@keyframes gold-script-shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes gold-shimmer {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-script-name,
+  .opening-tap-script,
+  .countdown-breathe,
+  .gold-shimmer::after {
+    animation: none;
+  }
+
+  .opening-script-name,
+  .opening-tap-script {
+    background-position: 40% center;
+  }
+}
