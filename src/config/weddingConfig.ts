@@ -82,7 +82,8 @@ export const weddingConfig = {
   },
 
   assets: {
-    introCombined: `${ASSET_ROOT}/Intro_combined.mp4`,
+    /** Single slowed Intro_2 clip — closed box → open + waltz (no Intro_1 join). */
+    introFinal: `${ASSET_ROOT}/Intro_final.mp4`,
     music: `${ASSET_ROOT}/dancing-prince.mp3`,
     hero: `${ASSET_ROOT}/Intro.PNG`,
     introPortrait: `${ASSET_ROOT}/1.png`,
@@ -122,12 +123,12 @@ export const weddingConfig = {
   ] as string[],
 
   opening: {
-    /** Soft failsafe if the combined intro never finishes (ms). */
+    /** Soft failsafe if Intro_final never finishes (ms). */
     failsafeMs: 12000,
     /** Intro → Hero dissolve duration (ms). */
-    crossfadeMs: 1300,
-    /** Begin Hero dissolve this many ms before Intro_combined ends. */
-    crossfadeLeadMs: 1300,
+    crossfadeMs: 1200,
+    /** Begin Hero dissolve this many ms before Intro_final ends. */
+    crossfadeLeadMs: 1200,
     /** Fade opening copy out after tap (ms). */
     textFadeMs: 300,
     tapLabel: "Tap to Open",

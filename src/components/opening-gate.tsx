@@ -31,8 +31,8 @@ function silenceVideo(video: HTMLVideoElement | null) {
 
 /**
  * Transparent z-30 overlay over a permanently mounted Hero underlay.
- * Intro_combined.mp4 fades out in the final 1.3s so the dancing couple
- * dissolves directly into Intro.PNG — never a blank/white/black flash.
+ * Single Intro_final.mp4 (slowed Intro_2) — paused on the closed box at 0.0s,
+ * then opens + waltz once and fades out in the final 1.2s into Intro.PNG.
  */
 export function OpeningGate({
   phase,
@@ -236,7 +236,7 @@ export function OpeningGate({
       {/* Video only — no opaque plate. HeroScene (opacity-100) shows through as this fades. */}
       <video
         ref={videoRef}
-        src={ASSETS.introCombined}
+        src={ASSETS.introFinal}
         muted
         playsInline
         preload="auto"
