@@ -124,7 +124,7 @@ export const weddingConfig = {
 
   opening: {
     /** Soft failsafe if Intro_final never finishes (ms). */
-    failsafeMs: 12000,
+    failsafeMs: 15000,
     /** Intro → Hero dissolve duration (ms). */
     crossfadeMs: 1200,
     /** Begin Hero dissolve this many ms before Intro_final ends. */
@@ -134,7 +134,7 @@ export const weddingConfig = {
     tapLabel: "Tap to Open",
     inviteLine: "YOU ARE INVITED",
     /** Header sits high in the upper blue arch, clear of the open lid. */
-    headerTop: "16%",
+    headerTop: "15%",
   },
 
   palette: [
