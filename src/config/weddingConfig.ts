@@ -82,8 +82,8 @@ export const weddingConfig = {
   },
 
   assets: {
-    /** Single slowed Intro_2 clip — closed box → open + waltz (no Intro_1 join). */
-    introFinal: `${ASSET_ROOT}/Intro_final.mp4`,
+    /** Cache-busted single open + waltz clip (v3) for iOS Safari. */
+    introFinal: `${ASSET_ROOT}/Intro_v3.mp4`,
     music: `${ASSET_ROOT}/dancing-prince.mp3`,
     hero: `${ASSET_ROOT}/Intro.PNG`,
     introPortrait: `${ASSET_ROOT}/1.png`,
@@ -123,11 +123,11 @@ export const weddingConfig = {
   ] as string[],
 
   opening: {
-    /** Soft failsafe if Intro_final never finishes (ms). */
+    /** Soft failsafe if Intro_v3 never finishes (ms). */
     failsafeMs: 15000,
     /** Intro → Hero dissolve duration (ms). */
     crossfadeMs: 1200,
-    /** Begin Hero dissolve this many ms before Intro_final ends. */
+    /** Begin Hero dissolve this many ms before Intro_v3 ends. */
     crossfadeLeadMs: 1200,
     /** Fade opening copy out after tap (ms). */
     textFadeMs: 300,

@@ -21,18 +21,20 @@ function silenceVideo(video: HTMLVideoElement | null) {
   if (!video) return;
   video.muted = true;
   video.defaultMuted = true;
+  video.loop = false;
   video.playsInline = true;
   video.setAttribute("playsinline", "true");
   video.setAttribute("webkit-playsinline", "true");
   video.setAttribute("disablepictureinpicture", "true");
+  video.removeAttribute("loop");
   video.controls = false;
   video.preload = "auto";
 }
 
 /**
  * Transparent z-30 overlay over a permanently mounted Hero underlay.
- * Single Intro_final.mp4 — Intro_1 opens once, then matches into slowed Intro_2
- * waltz (no second open). Paused closed at 0.0s; fades out in the final 1.2s.
+ * Intro_v3.mp4 — opens once, waltzes, fades in the final 1.2s.
+ * iOS Safari: no loop, pause on fade/end so it never snaps back to 0.0s.
  */
 export function OpeningGate({
   phase,
@@ -48,6 +50,8 @@ export function OpeningGate({
   const videoRef = useRef<HTMLVideoElement>(null);
   const opened = useRef(false);
   const fadingToHero = useRef(false);
+  /** Once fade-out begins, never restart / replay (iOS Safari guard). */
+  const hasStartedFadeRef = useRef(false);
   const [videoOpacity, setVideoOpacity] = useState(1);
   const [videoFilter, setVideoFilter] = useState("blur(0px)");
   const [textOpacity, setTextOpacity] = useState(1);
@@ -119,6 +123,7 @@ export function OpeningGate({
     if (phase !== "locked") return;
     opened.current = false;
     fadingToHero.current = false;
+    hasStartedFadeRef.current = false;
     setMounted(true);
     setVideoOpacity(1);
     setVideoFilter("blur(0px)");
@@ -152,6 +157,9 @@ export function OpeningGate({
       return;
     }
 
+    // Fresh reveal only — never rewind if fade already started (iOS).
+    if (hasStartedFadeRef.current || fadingToHero.current) return;
+
     const video = videoRef.current;
     silenceVideo(video);
     fadingToHero.current = false;
@@ -178,8 +186,20 @@ export function OpeningGate({
   }, [phase, reduce, onOpen]);
 
   function beginHeroDissolve() {
-    if (fadingToHero.current || opened.current) return;
+    if (hasStartedFadeRef.current || fadingToHero.current || opened.current) return;
+    hasStartedFadeRef.current = true;
     fadingToHero.current = true;
+
+    const video = videoRef.current;
+    // Freeze on the current frame before iOS can snap to 0.0 on ended.
+    if (video) {
+      try {
+        video.pause();
+      } catch {
+        // Ignore.
+      }
+    }
+
     setSparkles(true);
     // Enable transition while opacity is still 1, then fade on the next frame
     // so the browser always interpolates 1 → 0 (never jumps straight to 0).
@@ -191,6 +211,14 @@ export function OpeningGate({
       });
     });
     window.setTimeout(() => {
+      const v = videoRef.current;
+      if (v) {
+        try {
+          v.pause();
+        } catch {
+          // Ignore.
+        }
+      }
       setMounted(false);
       setSparkles(false);
       if (!opened.current) {
@@ -201,6 +229,7 @@ export function OpeningGate({
   }
 
   function onTimeUpdate() {
+    if (hasStartedFadeRef.current) return;
     const video = videoRef.current;
     if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
     if (video.duration - video.currentTime <= HERO_LEAD_MS / 1000) {
@@ -209,7 +238,20 @@ export function OpeningGate({
   }
 
   function onEnded() {
-    beginHeroDissolve();
+    const video = videoRef.current;
+    // iOS Safari often seeks to 0 on ended — pause immediately and stay faded.
+    if (video) {
+      try {
+        video.pause();
+      } catch {
+        // Ignore.
+      }
+    }
+    setVideoOpacity(0);
+    setVideoFilter("blur(6px)");
+    if (!hasStartedFadeRef.current) {
+      beginHeroDissolve();
+    }
   }
 
   function tap() {
@@ -221,6 +263,7 @@ export function OpeningGate({
 
   const locked = phase === "locked";
   const showOverlayCopy = locked || phase === "revealing";
+  const videoHidden = heroDissolving && videoOpacity === 0;
 
   return (
     <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-transparent">
@@ -241,8 +284,11 @@ export function OpeningGate({
         playsInline
         preload="auto"
         controls={false}
+        loop={false}
         disablePictureInPicture
-        className="frost-video pointer-events-none absolute inset-0 z-[4] h-full w-full object-cover object-center"
+        className={`frost-video pointer-events-none absolute inset-0 z-[4] h-full w-full object-cover object-center ${
+          videoHidden ? "pointer-events-none opacity-0" : ""
+        }`}
         style={{
           opacity: videoOpacity,
           filter: videoFilter,
@@ -250,6 +296,7 @@ export function OpeningGate({
             ? `opacity ${HERO_FADE_MS / 1000}s ${DISSOLVE_EASE}, filter ${HERO_FADE_MS / 1000}s ${DISSOLVE_EASE}`
             : "none",
           willChange: heroDissolving ? "opacity, filter" : "auto",
+          pointerEvents: "none",
         }}
         onTimeUpdate={onTimeUpdate}
         onEnded={onEnded}
